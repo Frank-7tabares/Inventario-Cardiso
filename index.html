@@ -1325,8 +1325,8 @@
 
     // Configurar la tabla de inventario según el mes seleccionado
     function setupInventoryForMonth(month) {
-      if (month === "JUNIO 2026") {
-        // Show June inventory (current values in Excel Column D)
+      if (month === "JULIO 2026") {
+        // Show July inventory (current values in Excel Column D)
         inventoryItems = rawInventoryItems.map(item => {
           return {
             ...item,
@@ -1337,8 +1337,20 @@
             edited: false
           };
         });
+      } else if (month === "JUNIO 2026") {
+        // Show June inventory (which is in prev_quantity of July file)
+        inventoryItems = rawInventoryItems.map(item => {
+          return {
+            ...item,
+            quantity: item.prev_quantity,
+            quantity_formula: item.prev_quantity_formula,
+            prev_quantity: "",
+            prev_quantity_formula: "",
+            edited: false
+          };
+        });
       } else {
-        // Start a new month (e.g. July, August) - clear physical counts, copy June counts to prev_quantity
+        // Start a new month (e.g. August) - clear physical counts, copy July counts to prev_quantity
         inventoryItems = rawInventoryItems.map(item => {
           return {
             ...item,

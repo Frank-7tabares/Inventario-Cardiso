@@ -12,7 +12,7 @@ import re
 from openpyxl.utils import get_column_letter
 
 PORT = 5000
-EXCEL_PATH = "INVENTARIO 1 JUNIO  2026 3.xlsm"
+EXCEL_PATH = "INVENTARIO 1 JULIO 2026 FINAL.xlsm"
 
 def similarity(s1, s2):
     s1, s2 = s1.lower().strip(), s2.lower().strip()
