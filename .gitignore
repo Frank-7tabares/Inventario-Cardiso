@@ -1,0 +1,15 @@
+# Ignorar todo por defecto
+*
+
+# Permitir carpetas para que Git pueda buscar adentro
+!*/
+
+# Permitir únicamente los archivos esenciales del proyecto
+!app.py
+!index.html
+!logo.png
+!INVENTARIO 1 JUNIO  2026 3.xlsm
+!readme.txt
+!requirements.txt
+!Procfile
+!.gitignore

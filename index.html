@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automatización de Inventario - Cardiso S.A.</title>
+  
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #00a859;       /* Verde Cardiso */
+      --primary-hover: #008f4a;
+      --primary-rgb: 0, 168, 89;
+      --secondary: #e31b23;     /* Rojo Cardiso */
+      --secondary-hover: #b91c1c;
+      --secondary-rgb: 227, 27, 35;
+      --accent: #ffb800;
+      
+      /* Light Mode */
+      --bg-app: #f4f7f5;
+      --bg-card: #ffffff;
+      --bg-sidebar: #0b1f14;
+      --border-color: #e2e8f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-on-dark: #ffffff;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.5);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode */
+      --bg-app: #090f0c;
+      --bg-card: #121c16;
+      --bg-sidebar: #050a07;
+      --border-color: #1e2d24;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+      --glass-bg: rgba(18, 28, 22, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Layout Estructura */
+    .sidebar {
+      width: 280px;
+      background-color: var(--bg-sidebar);
+      color: var(--text-on-dark);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      border-right: 1px solid var(--border-color);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .main-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+
+    /* Sidebar Estilos */
+    .brand-section {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 24px;
+    }
+
+    .logo-container {
+      background-color: white;
+      padding: 10px;
+      border-radius: 10px;
+      display: inline-block;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 8px;
+    }
+
+    .logo-img {
+      max-width: 160px;
+      height: auto;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item button {
+      width: 100%;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: white;
+    }
+
+    .nav-item.active button {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 168, 89, 0.25);
+    }
+
+    .nav-item button svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2px;
+    }
+
+    .sidebar-footer {
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header e Interfaz Superior */
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title-area h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .header-title-area p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Botones y Controles */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 168, 89, 0.15);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #000;
+    }
+    
+    .btn-accent:hover {
+      background-color: #e0a200;
+      transform: translateY(-1px);
+    }
+
+    /* Tarjetas de Indicadores */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background-color: rgba(0, 168, 89, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+
+    .kpi-icon.alert {
+      background-color: rgba(227, 27, 35, 0.1);
+      color: var(--secondary);
+    }
+
+    .kpi-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .kpi-info {
+      flex: 1;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* Área de Carga / Arrastre de Fotos */
+    .upload-section {
+      background-color: var(--bg-card);
+      border: 2px dashed rgba(var(--primary-rgb), 0.3);
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .upload-section:hover, .upload-section.dragover {
+      border-color: var(--primary);
+      background-color: rgba(var(--primary-rgb), 0.02);
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      color: var(--primary);
+      margin: 0 auto 12px auto;
+    }
+
+    .upload-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .upload-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Previsualización e imágenes cargadas */
+    .images-preview-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .img-preview-card {
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .img-preview-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .img-remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background-color: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    /* Tabla de Verificación de Coincidencias OCR */
+    .verification-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      display: none; /* Se muestra tras procesar */
+    }
+
+    .verification-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+    }
+
+    .verif-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+
+    .verif-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background-color: rgba(var(--primary-rgb), 0.05);
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .verif-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .verif-qty-input {
+      width: 90px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-weight: 700;
+      outline: none;
+      text-align: center;
+    }
+
+    .verif-qty-input:focus {
+      border-color: var(--primary);
+    }
+
+    .product-select {
+      width: 100%;
+      max-width: 320px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .confidence-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .confidence-high { background-color: rgba(0, 168, 89, 0.12); color: var(--primary); }
+    .confidence-medium { background-color: rgba(255, 184, 0, 0.12); color: #d97706; }
+    .confidence-low { background-color: rgba(227, 27, 35, 0.12); color: var(--secondary); }
+
+    /* Barra de Progreso del Escaneo */
+    .progress-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background-color: rgba(0,0,0,0.05);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(var(--primary-rgb), 0.15);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tabla Principal de Inventario */
+    .inventory-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .filter-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px 8px 36px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background-color: var(--bg-card);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+    }
+
+    .filter-selects {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-box {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .table-resp {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 550px;
+      overflow-y: auto;
+    }
+
+    .main-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .main-table th {
+      background-color: rgba(var(--primary-rgb), 0.03);
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .main-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .main-table tr:hover {
+      background-color: rgba(var(--primary-rgb), 0.01);
+    }
+
+    .main-table tr.highlighted {
+      background-color: rgba(0, 168, 89, 0.05);
+    }
+
+    .qty-cell-input {
+      width: 90px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .qty-cell-input:focus {
+      border-color: var(--primary);
+      background-color: var(--bg-card);
+    }
+
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    .diff-up { background-color: rgba(0, 168, 89, 0.1); color: var(--primary); }
+    .diff-down { background-color: rgba(227, 27, 35, 0.1); color: var(--secondary); }
+    .diff-zero { background-color: #f1f5f9; color: #475569; }
+
+    /* Modales y Formularios */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(var(--primary-rgb), 0.02);
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: rgba(var(--primary-rgb), 0.02);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Gráficos Comparativos */
+    .chart-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* Secciones */
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .api-warning-banner {
+      background-color: rgba(255, 184, 0, 0.08);
+      border: 1px solid rgba(255, 184, 0, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #92400e;
+    }
+
+    .badge-type {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-type-prod { background-color: rgba(59, 130, 246, 0.1); color: #2563eb; }
+    .badge-type-emp { background-color: rgba(139, 92, 246, 0.1); color: #7c3aed; }
+    .badge-type-carn { background-color: rgba(227, 27, 35, 0.1); color: var(--secondary); }
+    .badge-type-sec { background-color: rgba(245, 158, 11, 0.1); color: #d97706; }
+    .badge-type-limp { background-color: rgba(16, 185, 129, 0.1); color: var(--primary); }
+    .badge-type-otro { background-color: rgba(107, 114, 128, 0.1); color: #4b5563; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR IZQUIERDA -->
+  <aside class="sidebar">
+    <div class="brand-section">
+      <div class="logo-container">
+        <img src="logo.png" alt="Cardiso S.A." class="logo-img" onerror="this.src='https://placehold.co/180x60/00a859/ffffff?text=CARDISO'">
+      </div>
+      <div class="brand-title">Control Digital</div>
+      <div class="brand-subtitle">Automatización de Planta</div>
+    </div>
+
+    <nav style="flex: 1;">
+      <ul class="nav-menu">
+        <li class="nav-item active" data-target="section-dashboard">
+          <button>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Carga y Escaneo
+          </button>
+        </li>
+        <li class="nav-item" data-target="section-inventory">
+          <button>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            Inventario Completo
+          </button>
+        </li>
+        <li class="nav-item" data-target="section-charts">
+          <button>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Análisis y Comparación
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" onclick="openKeyModal()" style="width: 100%; justify-content: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 15px; height: 15px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+        API Key Gemini
+      </button>
+      <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" style="background: none; border: none; color: rgba(255,255,255,0.4); font-size: 0.8rem; cursor: pointer; text-decoration: underline;">
+        Alternar Tema Oscuro
+      </button>
+      <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); text-align: center;">
+        Cardiso S.A. v2.0
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-layout">
+    
+    <header class="content-header">
+      <div class="header-title-area">
+        <h1 id="page-title">Digitalización Inteligente de Inventarios</h1>
+        <p id="page-subtitle">Carga fotos de hojas manuscritas para procesar con IA y exportar el reporte mensual</p>
+      </div>
+      <div class="btn-group">
+        <div class="form-group" style="flex-direction: row; align-items: center; gap: 8px;">
+          <label class="form-label" for="select-month" style="margin: 0; font-size: 0.75rem;">Mes del Reporte:</label>
+          <select class="select-box" id="select-month" style="padding: 6px 12px;">
+            <option value="JUNIO 2026">Junio 2026</option>
+            <option value="JULIO 2026" selected>Julio 2026</option>
+            <option value="AGOSTO 2026">Agosto 2026</option>
+            <option value="SEPTIEMBRE 2026">Septiembre 2026</option>
+            <option value="OCTUBRE 2026">Octubre 2026</option>
+            <option value="NOVIEMBRE 2026">Noviembre 2026</option>
+            <option value="DICIEMBRE 2026">Diciembre 2026</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="exportExcel()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          Exportar a Excel (.xlsm)
+        </button>
+      </div>
+    </header>
+
+    <!-- ALERTA DE API KEY -->
+    <div class="api-warning-banner" id="api-key-banner">
+      <span>⚠️ <strong>Clave API de Gemini requerida:</strong> Para escanear tus hojas manuscritas usando IA, necesitas guardar tu clave API.</span>
+      <button class="btn btn-secondary" onclick="openKeyModal()" style="padding: 6px 12px; font-size: 0.75rem;">Ingresar Clave</button>
+    </div>
+
+    <!-- PESTAÑA: CARGA Y ESCANEO -->
+    <div id="section-dashboard" class="tab-section active">
+      
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Productos Totales</div>
+            <div class="kpi-value" id="kpi-total-items">--</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M12 16v1M3 12a9 9 0 1118 0 9 9 0 01-18 0z" /></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Valor Total Inventario</div>
+            <div class="kpi-value" id="kpi-total-value">--</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Productos Registrados</div>
+            <div class="kpi-value" id="kpi-active-count">--</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon alert">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-label">Diferencias Detectadas</div>
+            <div class="kpi-value" id="kpi-diff-count">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consolidado de Totales por Categoría (Familiar al Excel) -->
+      <div class="kpi-card" style="display: block; width: 100%; margin-bottom: 24px; padding: 20px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary); display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span>Suma de TOTALES por Tipo (Consolidado)</span>
+          <span id="summary-month-label" style="font-size: 0.85rem; background: rgba(0, 168, 89, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: 700;">--</span>
+        </h3>
+        <div style="overflow-x: auto;">
+          <table class="verif-table" style="font-size: 0.88rem; width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: 10px 14px; background-color: rgba(var(--primary-rgb), 0.03); font-weight: 700; border-bottom: 2px solid var(--border-color);">TIPO / CATEGORÍA</th>
+                <th style="text-align: right; padding: 10px 14px; background-color: rgba(var(--primary-rgb), 0.03); font-weight: 700; border-bottom: 2px solid var(--border-color);" id="summary-prev-hdr">Mes Pasado</th>
+                <th style="text-align: right; padding: 10px 14px; background-color: rgba(var(--primary-rgb), 0.03); font-weight: 700; border-bottom: 2px solid var(--border-color);" id="summary-curr-hdr">Mes Actual</th>
+                <th style="text-align: right; padding: 10px 14px; background-color: rgba(var(--primary-rgb), 0.03); font-weight: 700; border-bottom: 2px solid var(--border-color);">Variación ($)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody">
+              <!-- Carga dinámica -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Drag & Drop Area -->
+      <div class="upload-section" id="drop-zone" onclick="triggerFileInput()">
+        <input type="file" id="file-input" multiple accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+        <svg class="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <div class="upload-title">Arrastra y suelta las fotos de las hojas aquí</div>
+        <div class="upload-subtitle">O haz clic para explorar tus archivos (Soporta múltiples imágenes)</div>
+        
+        <div class="images-preview-row" id="images-preview-row"></div>
+      </div>
+
+      <div class="btn-group" style="justify-content: center; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="start-scan-btn" onclick="startAIOCR()" disabled style="padding: 12px 24px; font-size: 0.95rem;">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          Iniciar Escaneo por Inteligencia Artificial
+        </button>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-overlay" id="scan-progress">
+        <div class="spinner"></div>
+        <div style="font-weight: 700;" id="progress-text">Procesando imágenes con Gemini 2.5 Flash...</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Esto puede demorar unos segundos según la cantidad de imágenes.</div>
+      </div>
+
+      <!-- Verification Table -->
+      <div class="verification-card" id="verification-card">
+        <h3>
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 20px; height: 20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          Paso 3: Verificación de Coincidencias de Productos
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">
+          Gemini ha extraído los siguientes datos. Revisa la asignación automática y corrige las cantidades o el producto de la base de datos de Excel si es necesario antes de integrar.
+        </p>
+
+        <div style="overflow-x: auto;">
+          <table class="verif-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Nombre Escaneado (Manuscrito)</th>
+                <th style="width: 15%;">Cantidad / Fórmula Detectada</th>
+                <th style="width: 40%;">Producto Asignado (Excel)</th>
+                <th style="width: 10%; text-align: center;">Confianza</th>
+                <th style="width: 10%; text-align: center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="verification-tbody">
+              <!-- Rellenado dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="btn-group" style="justify-content: flex-end;">
+          <button class="btn btn-secondary" onclick="discardOCR()">Descartar Escaneo</button>
+          <button class="btn btn-primary" onclick="applyOCRToInventory()">Confirmar e Integrar al Inventario</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PESTAÑA: INVENTARIO COMPLETO -->
+    <div id="section-inventory" class="tab-section">
+      <div class="inventory-card">
+        <div class="filter-bar">
+          <div class="search-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" class="search-input" id="inventory-search" placeholder="Buscar por producto..." oninput="filterInventory()">
+          </div>
+
+          <div class="filter-selects">
+            <select class="select-box" id="filter-type" onchange="filterInventory()">
+              <option value="all">Todos los Tipos</option>
+              <option value="PDTO TERMINADO">Producto Terminado</option>
+              <option value="MATERIAL EMPAQUE">Material Empaque</option>
+              <option value="MAT EMPAQUE / MADEJA">Material Madeja</option>
+              <option value="MP CARNICA">Materia Prima Cárnica</option>
+              <option value="MP SECAS /LIQUIDAS">Materias Secas/Líquidas</option>
+              <option value="MAT LIMP Y DES">Limpieza y Desinfección</option>
+              <option value="OTRO">Otros / Varios</option>
+            </select>
+
+            <select class="select-box" id="filter-status" onchange="filterInventory()">
+              <option value="all">Todos los Estados</option>
+              <option value="with-qty">Con Registro de Inventario</option>
+              <option value="with-diff">Con Diferencia (Vs Mes Pasado)</option>
+              <option value="empty">Sin Cantidad</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-resp">
+          <table class="main-table">
+            <thead>
+              <tr>
+                <th style="width: 8%;">Fila Excel</th>
+                <th style="width: 12%;">Tipo</th>
+                <th style="width: 32%;">Nombre del Producto</th>
+                <th style="width: 10%; text-align: center;">U. por Empaque</th>
+                <th style="width: 10%; text-align: center;">Costo X Kg</th>
+                <th style="width: 12%; text-align: center;">Mes Pasado</th>
+                <th style="width: 12%; text-align: center;">Físico Actual</th>
+                <th style="width: 10%; text-align: center;">Diferencia</th>
+                <th style="width: 12%; text-align: right;">Total ($)</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody">
+              <!-- Carga dinámica -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA: GRÁFICOS Y COMPARATIVAS -->
+    <div id="section-charts" class="tab-section">
+      <div class="chart-container">
+        
+        <div class="chart-card">
+          <h3>Valor del Inventario por Categoría (Mes Pasado vs Actual)</h3>
+          <div class="canvas-wrapper">
+            <canvas id="categoryValueChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Variación de Cantidades por Categoría</h3>
+          <div class="canvas-wrapper">
+            <canvas id="categoryQtyChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="chart-card" style="width: 100%;">
+        <h3>Análisis y Control Financiero de Materias Primas</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+          Los gráficos comparativos muestran la variación del capital en stock entre el inventario del mes anterior y el mes actual. La fluctuación del inventario físico impacta directamente en el valor contable consolidado. Recuerda que la sumatoria de Kilos + Gramos en productos específicos (ej. condimentos o aditivos) es calculada como una expresión de adición matemática en el Excel para garantizar la trazabilidad de la auditoría.
+        </p>
+      </div>
+    </div>
+
+    <!-- FOOTER GENERAL -->
+    <footer style="text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 0.8rem; margin-top: 40px; border-top: 1px solid var(--border-color);">
+      CARDISO S.A. - Planta de Procesamiento de Carnes Frías<br>
+      © 2026 Todos los Derechos Reservados.
+    </footer>
+
+  </main>
+
+  <!-- MODAL: SET API KEY -->
+  <div class="modal-overlay" id="key-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Configurar API Key de Gemini</h3>
+        <button style="background: none; border: none; cursor: pointer; color: var(--text-muted);" onclick="closeKeyModal()">✖</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+          Para realizar el escaneo automático de las hojas manuscritas, este sistema utiliza el modelo **Gemini 2.5 Flash**. Necesitas una clave API (API Key) gratuita o de pago de Google AI Studio. <br><br>
+          <strong>💡 TIP:</strong> Si usas la versión gratuita y tienes varias imágenes, puedes ingresar <strong>múltiples claves separadas por comas o espacios</strong>. El sistema rotará automáticamente a la siguiente clave si una de ellas alcanza el límite diario.
+        </p>
+        <div class="form-group" style="margin-top: 12px;">
+          <label class="form-label" for="input-api-key">Gemini API Key(s)</label>
+          <textarea class="form-input" id="input-api-key" rows="3" placeholder="AIzaSy... o pega varias separadas por comas" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; background: var(--bg-app); color: var(--text-main); font-family: monospace; font-size: 0.8rem; outline: none;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeKeyModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">Guardar Clave(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawInventoryItems = [];
+    let inventoryItems = [];
+    let uploadedImages = [];
+    let ocrMatches = [];
+    
+    // Gráficos
+    let categoryValueChartInstance = null;
+    let categoryQtyChartInstance = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Cargar API Key si existe
+      const apiKey = localStorage.getItem("gemini_api_key");
+      if (apiKey) {
+        document.getElementById("input-api-key").value = apiKey;
+        document.getElementById("api-key-banner").style.display = "none";
+      }
+
+      // Cargar inventario desde el backend
+      loadInventory();
+      setupTabs();
+      setupDragAndDrop();
+
+      // Month change listener
+      document.getElementById("select-month").addEventListener("change", (e) => {
+        setupInventoryForMonth(e.target.value);
+      });
+    });
+
+    // Cargar inventario del servidor
+    function loadInventory() {
+      fetch("/api/inventory")
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            rawInventoryItems = data.items;
+            document.getElementById("kpi-total-items").textContent = rawInventoryItems.length;
+            
+            // Set up inventory for the initially selected month
+            const selectedMonth = document.getElementById("select-month").value;
+            setupInventoryForMonth(selectedMonth);
+          } else {
+            alert("Error al cargar el inventario: " + data.error);
+          }
+        })
+        .catch(err => {
+          console.error("Error fetching inventory:", err);
+          alert("Error de conexión al servidor de inventario.");
+        });
+    }
+
+    function getPreviousMonthName(month) {
+      const months = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+      const parts = month.split(" ");
+      if (parts.length < 2) return "Mes Pasado";
+      const name = parts[0].toUpperCase();
+      const year = parseInt(parts[1]);
+      let idx = months.indexOf(name);
+      if (idx === -1) return "Mes Pasado";
+      idx--;
+      if (idx < 0) {
+        idx = 11;
+        return `${months[idx]} ${year - 1}`;
+      }
+      return `${months[idx]} ${year}`;
+    }
+
+    function updateSummaryTable(selectedMonth) {
+      const prevMonth = getPreviousMonthName(selectedMonth);
+      
+      const lbl = document.getElementById("summary-month-label");
+      const prevHdr = document.getElementById("summary-prev-hdr");
+      const currHdr = document.getElementById("summary-curr-hdr");
+      
+      if (lbl) lbl.textContent = selectedMonth;
+      if (prevHdr) prevHdr.textContent = "Valor " + prevMonth;
+      if (currHdr) currHdr.textContent = "Valor " + selectedMonth;
+      
+      const categories = [
+        "MAT EMPAQUE / MADEJA",
+        "MAT LIMP Y DES",
+        "MATERIAL EMPAQUE",
+        "MP CARNICA",
+        "MP SECAS /LIQUIDAS",
+        "PDTO TERMINADO",
+        "OTRO"
+      ];
+      
+      const totalsPrev = {};
+      const totalsCurr = {};
+      categories.forEach(c => {
+        totalsPrev[c] = 0;
+        totalsCurr[c] = 0;
+      });
+      
+      inventoryItems.forEach(item => {
+        let cat = "OTRO";
+        const typeUpper = (item.type || "").toUpperCase();
+        if (typeUpper.includes("MADEJA")) cat = "MAT EMPAQUE / MADEJA";
+        else if (typeUpper.includes("LIMP") || typeUpper.includes("DES")) cat = "MAT LIMP Y DES";
+        else if (typeUpper.includes("MATERIAL EMPAQUE")) cat = "MATERIAL EMPAQUE";
+        else if (typeUpper.includes("CARNICA") || typeUpper.includes("CÁRNICA")) cat = "MP CARNICA";
+        else if (typeUpper.includes("SECAS") || typeUpper.includes("LIQUIDAS") || typeUpper.includes("LÍQUIDAS")) cat = "MP SECAS /LIQUIDAS";
+        else if (typeUpper.includes("TERMINADO")) cat = "PDTO TERMINADO";
+        
+        const val_actual = evaluateExpression(item.quantity);
+        const val_pasado = evaluateExpression(item.prev_quantity);
+        const unit_pkg = parseFloat(item.unit_pkg) || 1;
+        const cost = parseFloat(item.cost_kg) || 0;
+        
+        if (!isNaN(val_pasado)) {
+          totalsPrev[cat] += cost * val_pasado * unit_pkg;
+        }
+        if (!isNaN(val_actual)) {
+          totalsCurr[cat] += cost * val_actual * unit_pkg;
+        }
+      });
+      
+      let sumPrev = 0;
+      let sumCurr = 0;
+      
+      const tbody = document.getElementById("summary-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      
+      categories.forEach(cat => {
+        const valPrev = totalsPrev[cat];
+        const valCurr = totalsCurr[cat];
+        sumPrev += valPrev;
+        sumCurr += valCurr;
+        
+        const diff = valCurr - valPrev;
+        let diffText = `$ ${Math.round(diff).toLocaleString('es-ES')}`;
+        let diffClass = "";
+        if (diff > 0.01) {
+          diffText = `▲ $ ${Math.round(diff).toLocaleString('es-ES')}`;
+          diffClass = "color: var(--primary); font-weight: bold;";
+        } else if (diff < -0.01) {
+          diffText = `▼ $ ${Math.round(diff).toLocaleString('es-ES')}`;
+          diffClass = "color: var(--secondary); font-weight: bold;";
+        } else {
+          diffText = `$ 0`;
+          diffClass = "color: var(--text-muted);";
+        }
+        
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="font-weight: 700; color: var(--text-main);">${cat}</td>
+          <td style="text-align: right; font-weight: 500;">$ ${Math.round(valPrev).toLocaleString('es-ES')}</td>
+          <td style="text-align: right; font-weight: 700; color: var(--primary);">$ ${Math.round(valCurr).toLocaleString('es-ES')}</td>
+          <td style="text-align: right; ${diffClass}">${diffText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      
+      // Add Total general row (Yellow highlight!)
+      const totalDiff = sumCurr - sumPrev;
+      let totalDiffText = `$ ${Math.round(totalDiff).toLocaleString('es-ES')}`;
+      let totalDiffClass = "";
+      if (totalDiff > 0.01) {
+        totalDiffText = `▲ $ ${Math.round(totalDiff).toLocaleString('es-ES')}`;
+        totalDiffClass = "color: #047857; font-weight: bold;";
+      } else if (totalDiff < -0.01) {
+        totalDiffText = `▼ $ ${Math.round(totalDiff).toLocaleString('es-ES')}`;
+        totalDiffClass = "color: #b91c1c; font-weight: bold;";
+      } else {
+        totalDiffText = `$ 0`;
+      }
+      
+      const trTotal = document.createElement("tr");
+      trTotal.style.backgroundColor = "#fef08a"; // Soft yellow highlight
+      trTotal.style.color = "#1e293b";
+      trTotal.style.borderTop = "2px solid #000";
+      trTotal.style.borderBottom = "2px double #000";
+      trTotal.innerHTML = `
+        <td style="font-weight: 800; font-size: 0.95rem; text-transform: uppercase;">Total General</td>
+        <td style="text-align: right; font-weight: 800;">$ ${Math.round(sumPrev).toLocaleString('es-ES')}</td>
+        <td style="text-align: right; font-weight: 800; color: #15803d;">$ ${Math.round(sumCurr).toLocaleString('es-ES')}</td>
+        <td style="text-align: right; font-weight: 800; ${totalDiffClass}">${totalDiffText}</td>
+      `;
+      tbody.appendChild(trTotal);
+    }
+
+    // Configurar la tabla de inventario según el mes seleccionado
+    function setupInventoryForMonth(month) {
+      if (month === "JUNIO 2026") {
+        // Show June inventory (current values in Excel Column D)
+        inventoryItems = rawInventoryItems.map(item => {
+          return {
+            ...item,
+            quantity: item.quantity,
+            quantity_formula: item.quantity_formula,
+            prev_quantity: item.prev_quantity,
+            prev_quantity_formula: item.prev_quantity_formula,
+            edited: false
+          };
+        });
+      } else {
+        // Start a new month (e.g. July, August) - clear physical counts, copy June counts to prev_quantity
+        inventoryItems = rawInventoryItems.map(item => {
+          return {
+            ...item,
+            prev_quantity: item.quantity,
+            prev_quantity_formula: item.quantity_formula,
+            quantity: "",
+            quantity_formula: "",
+            edited: false
+          };
+        });
+      }
+      
+      renderInventoryTable();
+      updateKPIs();
+      initCharts();
+      updateSummaryTable(month);
+    }
+
+    // Configuración de Pestañas
+    function setupTabs() {
+      const navItems = document.querySelectorAll(".nav-item");
+      navItems.forEach(item => {
+        item.addEventListener("click", () => {
+          navItems.forEach(i => i.classList.remove("active"));
+          item.classList.add("active");
+
+          const target = item.getAttribute("data-target");
+          document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+          document.getElementById(target).classList.add("active");
+
+          // Si entramos a gráficos, redimensionarlos
+          if (target === "section-charts") {
+            setTimeout(() => {
+              if (categoryValueChartInstance && categoryQtyChartInstance) {
+                categoryValueChartInstance.resize();
+                categoryQtyChartInstance.resize();
+              }
+            }, 100);
+          }
+        });
+      });
+    }
+
+    // Configuración Drag and Drop
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById("drop-zone");
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('dragover');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('dragover');
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+      }, false);
+    }
+
+    function triggerFileInput() {
+      document.getElementById("file-input").click();
+    }
+
+    function handleFileSelect(e) {
+      const files = e.target.files;
+      handleFiles(files);
+    }
+
+    function handleFiles(files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file.type.startsWith('image/')) continue;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const imgBase64 = e.target.result;
+          const id = Date.now() + Math.random().toString(36).substr(2, 5);
+          
+          uploadedImages.push({ id, file, base64: imgBase64 });
+          renderImagePreviews();
+          
+          document.getElementById("start-scan-btn").removeAttribute("disabled");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function renderImagePreviews() {
+      const row = document.getElementById("images-preview-row");
+      row.innerHTML = "";
+      
+      uploadedImages.forEach((img, idx) => {
+        const div = document.createElement("div");
+        div.className = "img-preview-card";
+        div.innerHTML = `
+          <img src="${img.base64}">
+          <button class="img-remove-btn" onclick="removeImage('${img.id}', event)">✖</button>
+        `;
+        row.appendChild(div);
+      });
+    }
+
+    function removeImage(id, e) {
+      e.stopPropagation();
+      uploadedImages = uploadedImages.filter(img => img.id !== id);
+      renderImagePreviews();
+      if (uploadedImages.length === 0) {
+        document.getElementById("start-scan-btn").setAttribute("disabled", "true");
+      }
+    }
+
+    // Modal de API Key
+    function openKeyModal() {
+      document.getElementById("key-modal").classList.add("active");
+    }
+
+    function closeKeyModal() {
+      document.getElementById("key-modal").classList.remove("active");
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("input-api-key").value.trim();
+      if (val) {
+        localStorage.setItem("gemini_api_key", val);
+        document.getElementById("api-key-banner").style.display = "none";
+      } else {
+        localStorage.removeItem("gemini_api_key");
+        document.getElementById("api-key-banner").style.display = "flex";
+      }
+      closeKeyModal();
+    }
+
+    // Toggle de Tema Oscuro
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      if (categoryValueChartInstance) initCharts();
+    }
+
+    let currentKeyIndex = 0;
+
+    async function fetchWithRetry(url, options, apiKeys, maxRetries = 5) {
+      let retries = 0;
+      while (retries < maxRetries) {
+        // Set the current API key in the headers
+        const currentKey = apiKeys[currentKeyIndex % apiKeys.length];
+        options.headers = options.headers || {};
+        options.headers["X-Gemini-API-Key"] = currentKey;
+
+        const response = await fetch(url, options);
+        if (response.status === 429 || response.status === 500) {
+          const cloneResponse = response.clone();
+          try {
+            const data = await cloneResponse.json();
+            if (data.error && (response.status === 429 || String(data.error).includes("429") || String(data.error).includes("quota"))) {
+              retries++;
+              
+              // If we have more than one key, switch key and retry immediately!
+              if (apiKeys.length > 1) {
+                currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
+                const progressText = document.getElementById("progress-text");
+                if (progressText) {
+                  progressText.textContent = `Límite alcanzado en Key #${(currentKeyIndex === 0 ? apiKeys.length : currentKeyIndex)}. Cambiando automáticamente a la API Key #${currentKeyIndex + 1}...`;
+                }
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                continue;
+              }
+              
+              // Fallback for single key
+              let waitSeconds = 10;
+              const match = String(data.error).match(/retry in ([\d\.]+)/i);
+              if (match) {
+                waitSeconds = Math.ceil(parseFloat(match[1])) + 2;
+              }
+              const progressText = document.getElementById("progress-text");
+              if (progressText) {
+                progressText.textContent = `Límite de velocidad (429) alcanzado. Esperando ${waitSeconds} segundos para reintentar (intento ${retries} de ${maxRetries})...`;
+              }
+              await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
+              continue;
+            }
+          } catch (e) {
+            // response was not JSON
+          }
+        }
+        return response;
+      }
+      options.headers["X-Gemini-API-Key"] = apiKeys[currentKeyIndex % apiKeys.length];
+      return fetch(url, options);
+    }
+
+    // INICIAR OCR CON GEMINI
+    async function startAIOCR() {
+      const apiKeyVal = localStorage.getItem("gemini_api_key") || "";
+      const apiKeys = apiKeyVal.split(/[\s,\n]+/).map(k => k.trim()).filter(k => k.length > 0);
+      if (apiKeys.length === 0) {
+        alert("Por favor ingresa tu API Key de Gemini para escanear las hojas.");
+        openKeyModal();
+        return;
+      }
+
+      if (uploadedImages.length === 0) return;
+
+      const progress = document.getElementById("scan-progress");
+      const progressText = document.getElementById("progress-text");
+      const startBtn = document.getElementById("start-scan-btn");
+
+      progress.style.display = "flex";
+      startBtn.setAttribute("disabled", "true");
+      ocrMatches = [];
+
+      try {
+        for (let i = 0; i < uploadedImages.length; i++) {
+          const imgObj = uploadedImages[i];
+          
+          // Delay to prevent 429 rate limit (free tier is 15 requests per minute)
+          if (i > 0) {
+            progressText.textContent = `Esperando 4 segundos antes del siguiente escaneo (evita bloqueo de cuota)...`;
+            await new Promise(resolve => setTimeout(resolve, 4000));
+          }
+          
+          progressText.textContent = `Escaneando imagen ${i + 1} de ${uploadedImages.length} con IA Gemini 2.5 Flash...`;
+
+          const response = await fetchWithRetry("/api/upload-ocr", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ image: imgObj.base64 })
+          }, apiKeys);
+
+          const data = await response.json();
+          if (!data.success) {
+            throw new Error(data.error || "Error desconocido al procesar.");
+          }
+          
+          ocrMatches = ocrMatches.concat(data.matches);
+        }
+
+        renderVerificationTable();
+        document.getElementById("verification-card").style.display = "block";
+        document.getElementById("verification-card").scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        alert("Ocurrió un error en el escaneo: " + err.message);
+      } finally {
+        progress.style.display = "none";
+        startBtn.removeAttribute("disabled");
+      }
+    }
+
+    // Renderizar tabla de validación OCR
+    function renderVerificationTable() {
+      const tbody = document.getElementById("verification-tbody");
+      tbody.innerHTML = "";
+
+      ocrMatches.forEach((match, idx) => {
+        const tr = document.createElement("tr");
+
+        // Creamos selector de productos
+        let selectHtml = `<select class="product-select" onchange="updateMatchRow(${idx}, this.value)">`;
+        selectHtml += `<option value="">-- No asignado (Ignorar) --</option>`;
+        
+        inventoryItems.forEach(item => {
+          const selected = (item.row === match.matched_row) ? "selected" : "";
+          selectHtml += `<option value="${item.row}" ${selected}>${item.name} (Fila ${item.row})</option>`;
+        });
+        selectHtml += `</select>`;
+
+        // Badge de confianza
+        let badgeClass = "confidence-low";
+        if (match.score >= 80) badgeClass = "confidence-high";
+        else if (match.score >= 50) badgeClass = "confidence-medium";
+
+        tr.innerHTML = `
+          <td style="font-weight: 700;">${match.scanned_name}</td>
+          <td>
+            <input type="text" class="verif-qty-input" value="${match.scanned_qty}" oninput="updateMatchQty(${idx}, this.value)">
+          </td>
+          <td>${selectHtml}</td>
+          <td style="text-align: center;">
+            <span class="confidence-badge ${badgeClass}">${match.score}%</span>
+          </td>
+          <td style="text-align: center;">
+            <button class="btn btn-secondary" style="padding: 4px 8px; color: var(--secondary);" onclick="removeMatchItem(${idx})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateMatchRow(idx, rowVal) {
+      if (rowVal === "") {
+        ocrMatches[idx].matched_row = null;
+        ocrMatches[idx].matched_name = null;
+      } else {
+        const row = parseInt(rowVal);
+        const item = inventoryItems.find(i => i.row === row);
+        ocrMatches[idx].matched_row = row;
+        ocrMatches[idx].matched_name = item.name;
+      }
+    }
+
+    function updateMatchQty(idx, qtyVal) {
+      ocrMatches[idx].scanned_qty = qtyVal;
+    }
+
+    function removeMatchItem(idx) {
+      ocrMatches.splice(idx, 1);
+      renderVerificationTable();
+    }
+
+    function discardOCR() {
+      if (confirm("¿Seguro que deseas descartar este escaneo?")) {
+        ocrMatches = [];
+        uploadedImages = [];
+        renderImagePreviews();
+        document.getElementById("verification-card").style.display = "none";
+        document.getElementById("start-scan-btn").setAttribute("disabled", "true");
+      }
+    }
+
+    // Aplicar los datos del escaneo validado al inventario activo en la UI
+    function applyOCRToInventory() {
+      let appliedCount = 0;
+      ocrMatches.forEach(match => {
+        if (match.matched_row) {
+          const item = inventoryItems.find(i => i.row === match.matched_row);
+          if (item) {
+            item.quantity = match.scanned_qty;
+            // Si tiene suma o multiplicación, dejamos la fórmula intacta
+            if (match.scanned_qty.includes("+") || match.scanned_qty.includes("*") || match.scanned_qty.includes("/")) {
+              item.quantity_formula = match.scanned_qty.startsWith("=") ? match.scanned_qty : "=" + match.scanned_qty;
+            } else {
+              item.quantity_formula = "";
+            }
+            // Marcar fila como editada
+            item.edited = true;
+            appliedCount++;
+          }
+        }
+      });
+
+      alert(`Se han integrado ${appliedCount} cantidades al inventario de forma correcta.`);
+      
+      // Limpiar área de escaneo
+      ocrMatches = [];
+      uploadedImages = [];
+      renderImagePreviews();
+      document.getElementById("verification-card").style.display = "none";
+      document.getElementById("start-scan-btn").setAttribute("disabled", "true");
+
+      // Refrescar vistas
+      renderInventoryTable();
+      updateKPIs();
+      initCharts();
+      const selectedMonth = document.getElementById("select-month").value;
+      updateSummaryTable(selectedMonth);
+    }
+
+    // Renderizar la tabla principal de inventario
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventory-tbody");
+      tbody.innerHTML = "";
+
+      inventoryItems.forEach(item => {
+        const tr = document.createElement("tr");
+        if (item.edited) tr.className = "highlighted";
+
+        // Category Badge class
+        let typeBadge = "badge-type-otro";
+        if (item.type.includes("TERMINADO")) typeBadge = "badge-type-prod";
+        else if (item.type.includes("MATERIAL EMPAQUE")) typeBadge = "badge-type-emp";
+        else if (item.type.includes("MADEJA")) typeBadge = "badge-type-emp";
+        else if (item.type.includes("CARNICA")) typeBadge = "badge-type-carn";
+        else if (item.type.includes("SECAS")) typeBadge = "badge-type-sec";
+        else if (item.type.includes("LIMP")) typeBadge = "badge-type-limp";
+
+        // Calcular Diferencia numérica si es posible
+        let diffBadgeHtml = "--";
+        const val_actual = evaluateExpression(item.quantity);
+        const val_pasado = evaluateExpression(item.prev_quantity);
+
+        if (!isNaN(val_actual) && !isNaN(val_pasado) && item.quantity !== "" && item.prev_quantity !== "") {
+          const diff = Math.round((val_actual - val_pasado) * 1000) / 1000;
+          if (diff > 0) {
+            diffBadgeHtml = `<span class="diff-badge diff-up">▲ +${diff}</span>`;
+          } else if (diff < 0) {
+            diffBadgeHtml = `<span class="diff-badge diff-down">▼ ${diff}</span>`;
+          } else {
+            diffBadgeHtml = `<span class="diff-badge diff-zero">0</span>`;
+          }
+        }
+
+        // Calcular costo total
+        const unit_pkg = parseFloat(item.unit_pkg) || 1;
+        const cost_kg = parseFloat(item.cost_kg) || 0;
+        let totalVal = 0;
+        if (!isNaN(val_actual)) {
+          totalVal = Math.round(cost_kg * val_actual * unit_pkg);
+        }
+
+        tr.innerHTML = `
+          <td style="color: var(--text-muted); font-weight: bold; text-align: center;">${item.row}</td>
+          <td><span class="badge-type ${typeBadge}">${item.type.split(' ')[0]}</span></td>
+          <td style="font-weight: 600;">
+            ${item.name}
+            ${item.provider ? `<div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 1px;">Prov: ${item.provider}</div>` : ''}
+          </td>
+          <td style="text-align: center;">${item.unit_pkg}</td>
+          <td style="text-align: center; font-weight: 500;">$ ${cost_kg.toLocaleString('es-ES')}</td>
+          <td style="text-align: center; color: var(--text-muted);">
+            ${item.prev_quantity_formula || item.prev_quantity}
+          </td>
+          <td style="text-align: center;">
+            <input type="text" class="qty-cell-input" value="${item.quantity_formula || item.quantity}" onchange="updateQty(${item.row}, this.value)">
+          </td>
+          <td style="text-align: center;">${diffBadgeHtml}</td>
+          <td style="text-align: right; font-weight: 700; color: var(--primary);">
+            $ ${totalVal.toLocaleString('es-ES')}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateQty(row, value) {
+      const item = inventoryItems.find(i => i.row === row);
+      if (item) {
+        item.quantity = value;
+        if (value.startsWith("=") || value.includes("+") || value.includes("*") || value.includes("/")) {
+          item.quantity_formula = value.startsWith("=") ? value : "=" + value;
+        } else {
+          item.quantity_formula = "";
+        }
+        item.edited = true;
+        
+        updateKPIs();
+        initCharts();
+        // Volver a renderizar la fila para actualizar totales y diferencias
+        renderInventoryTable();
+      }
+    }
+
+    // Función auxiliar para evaluar sumas manuscritas (ej. "8+0.185" o "36+32")
+    function evaluateExpression(expr) {
+      if (!expr || expr === "" || expr === "-") return NaN;
+      let cleanExpr = expr.toString().trim();
+      if (cleanExpr.startsWith("=")) {
+        cleanExpr = cleanExpr.substring(1);
+      }
+      try {
+        // Validación básica de caracteres permitidos para evitar inyección eval
+        if (/^[0-9.+\-*/()\s]+$/.test(cleanExpr)) {
+          return eval(cleanExpr);
+        }
+      } catch (e) {
+        console.warn("Could not evaluate math expression:", expr);
+      }
+      return parseFloat(cleanExpr);
+    }
+
+    function updateKPIs() {
+      // Total registrado
+      const activeCount = inventoryItems.filter(item => item.quantity !== "" && item.quantity !== "-").length;
+      document.getElementById("kpi-active-count").textContent = activeCount;
+
+      // Calcular valor de inventario total actual
+      let totalInventoryVal = 0;
+      let diffCount = 0;
+
+      inventoryItems.forEach(item => {
+        const val_actual = evaluateExpression(item.quantity);
+        const val_pasado = evaluateExpression(item.prev_quantity);
+
+        if (!isNaN(val_actual)) {
+          const unit_pkg = parseFloat(item.unit_pkg) || 1;
+          const cost_kg = parseFloat(item.cost_kg) || 0;
+          totalInventoryVal += cost_kg * val_actual * unit_pkg;
+        }
+
+        if (!isNaN(val_actual) && !isNaN(val_pasado) && item.quantity !== "" && item.prev_quantity !== "") {
+          if (Math.abs(val_actual - val_pasado) > 0.001) {
+            diffCount++;
+          }
+        }
+      });
+
+      document.getElementById("kpi-total-value").textContent = "$ " + Math.round(totalInventoryVal).toLocaleString('es-ES');
+      document.getElementById("kpi-diff-count").textContent = diffCount;
+      const selectedMonth = document.getElementById("select-month").value;
+      updateSummaryTable(selectedMonth);
+    }
+
+    // Filtrar inventario completo
+    function filterInventory() {
+      const searchVal = document.getElementById("inventory-search").value.toLowerCase();
+      const typeVal = document.getElementById("filter-type").value;
+      const statusVal = document.getElementById("filter-status").value;
+
+      const rows = document.querySelectorAll("#inventory-tbody tr");
+      
+      inventoryItems.forEach((item, idx) => {
+        const tr = rows[idx];
+        if (!tr) return;
+
+        const matchesSearch = item.name.toLowerCase().includes(searchVal) || item.provider.toLowerCase().includes(searchVal);
+        
+        let matchesType = false;
+        if (typeVal === "all") matchesType = true;
+        else if (typeVal === "OTRO") {
+          matchesType = !["PDTO TERMINADO", "MATERIAL EMPAQUE", "MAT EMPAQUE / MADEJA", "MP CARNICA", "MP SECAS /LIQUIDAS", "MAT LIMP Y DES"].includes(item.type);
+        } else {
+          matchesType = item.type === typeVal;
+        }
+
+        let matchesStatus = false;
+        const val_actual = evaluateExpression(item.quantity);
+        const val_pasado = evaluateExpression(item.prev_quantity);
+        
+        if (statusVal === "all") {
+          matchesStatus = true;
+        } else if (statusVal === "with-qty") {
+          matchesStatus = !isNaN(val_actual) && item.quantity !== "" && item.quantity !== "-";
+        } else if (statusVal === "with-diff") {
+          matchesStatus = !isNaN(val_actual) && !isNaN(val_pasado) && Math.abs(val_actual - val_pasado) > 0.001;
+        } else if (statusVal === "empty") {
+          matchesStatus = isNaN(val_actual) || item.quantity === "" || item.quantity === "-";
+        }
+
+        if (matchesSearch && matchesType && matchesStatus) {
+          tr.style.display = "";
+        } else {
+          tr.style.display = "none";
+        }
+      });
+    }
+
+    // Inicializar Gráficos Comparativos
+    function initCharts() {
+      if (categoryValueChartInstance) categoryValueChartInstance.destroy();
+      if (categoryQtyChartInstance) categoryQtyChartInstance.destroy();
+
+      const selectedMonth = document.getElementById("select-month").value;
+      const prevMonth = getPreviousMonthName(selectedMonth);
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const textColor = isDark ? "#94a3b8" : "#475569";
+      const gridColor = isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)";
+
+      // Agrupar datos por categorías principales
+      const categories = [
+        "PDTO TERMINADO",
+        "MATERIAL EMPAQUE",
+        "MP CARNICA",
+        "MP SECAS /LIQUIDAS",
+        "MAT LIMP Y DES"
+      ];
+      
+      const valuesPasado = [0, 0, 0, 0, 0];
+      const valuesActual = [0, 0, 0, 0, 0];
+      const qtyPasado = [0, 0, 0, 0, 0];
+      const qtyActual = [0, 0, 0, 0, 0];
+
+      inventoryItems.forEach(item => {
+        let catIdx = -1;
+        if (item.type.includes("TERMINADO")) catIdx = 0;
+        else if (item.type.includes("MATERIAL EMPAQUE") || item.type.includes("MADEJA")) catIdx = 1;
+        else if (item.type.includes("CARNICA")) catIdx = 2;
+        else if (item.type.includes("SECAS") || item.type.includes("LIQUIDAS")) catIdx = 3;
+        else if (item.type.includes("LIMP") || item.type.includes("DES")) catIdx = 4;
+
+        if (catIdx !== -1) {
+          const val_actual = evaluateExpression(item.quantity);
+          const val_pasado = evaluateExpression(item.prev_quantity);
+          const unit_pkg = parseFloat(item.unit_pkg) || 1;
+          const cost = parseFloat(item.cost_kg) || 0;
+
+          if (!isNaN(val_pasado)) {
+            valuesPasado[catIdx] += cost * val_pasado * unit_pkg;
+            qtyPasado[catIdx] += val_pasado;
+          }
+          if (!isNaN(val_actual)) {
+            valuesActual[catIdx] += cost * val_actual * unit_pkg;
+            qtyActual[catIdx] += val_actual;
+          }
+        }
+      });
+
+      // Chart 1: Comparación de Valores
+      const ctxVal = document.getElementById("categoryValueChart").getContext("2d");
+      categoryValueChartInstance = new Chart(ctxVal, {
+        type: 'bar',
+        data: {
+          labels: ['Pdto Terminado', 'Empaques', 'M.P Cárnica', 'M.P Secas/Liq', 'Limpieza'],
+          datasets: [
+            {
+              label: prevMonth + ' ($)',
+              data: valuesPasado,
+              backgroundColor: 'rgba(100, 116, 139, 0.65)',
+              borderColor: '#64748b',
+              borderWidth: 1
+            },
+            {
+              label: selectedMonth + ' ($)',
+              data: valuesActual,
+              backgroundColor: 'rgba(0, 168, 89, 0.75)',
+              borderColor: '#00a859',
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { family: 'Outfit' } } }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // Chart 2: Comparación de Cantidades (Variación porcentual o acumulada)
+      const ctxQty = document.getElementById("categoryQtyChart").getContext("2d");
+      categoryQtyChartInstance = new Chart(ctxQty, {
+        type: 'bar',
+        data: {
+          labels: ['Pdto Terminado', 'Empaques', 'M.P Cárnica', 'M.P Secas/Liq', 'Limpieza'],
+          datasets: [
+            {
+              label: 'Cantidad ' + prevMonth,
+              data: qtyPasado,
+              backgroundColor: 'rgba(148, 163, 184, 0.65)',
+              borderColor: '#94a3b8',
+              borderWidth: 1
+            },
+            {
+              label: 'Cantidad ' + selectedMonth,
+              data: qtyActual,
+              backgroundColor: 'rgba(227, 27, 35, 0.75)',
+              borderColor: '#e31b23',
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { family: 'Outfit' } } }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    // EXPORTAR A EXCEL (.xlsm)
+    function exportExcel() {
+      const month_name = document.getElementById("select-month").value;
+      
+      // Creamos un diccionario con las filas editadas o actualizadas
+      const inventory_data = {};
+      inventoryItems.forEach(item => {
+        // Mandamos el valor (que puede ser la fórmula como '=36+32' o el número)
+        const qty_val = item.quantity_formula || item.quantity;
+        if (qty_val !== "") {
+          inventory_data[item.row] = qty_val;
+        }
+      });
+
+      fetch("/api/export-excel", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          month_name: month_name,
+          inventory_data: inventory_data
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert(`Inventario de ${month_name} exportado correctamente.\nEl archivo "${data.download_filename}" ha sido creado en tu carpeta.`);
+          
+          // Forzar descarga del archivo
+          window.location.href = `/${data.download_filename}`;
+        } else {
+          alert("Error al exportar inventario: " + data.error);
+        }
+      })
+      .catch(err => {
+        console.error("Error exporting:", err);
+        alert("Error de conexión al exportar inventario.");
+      });
+    }
+  </script>
+</body>
+</html>
