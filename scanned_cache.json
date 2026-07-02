@@ -86,5 +86,487 @@
   "WhatsApp Image 2026-06-30 at 12.51.28 PM (2).jpeg": {
     "is_inventory": true,
     "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 12.51.28 PM (1).jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "SAL LIMON Pdnro.",
+        "scanned_qty": "1"
+      },
+      {
+        "scanned_name": "SALCHICHA TIPO PARRILLA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "SALMUERA TOCINETA 5607 X Kg",
+        "scanned_qty": "3+0.5"
+      },
+      {
+        "scanned_name": "SALSA DE CIRUELA * 200",
+        "scanned_qty": "246"
+      },
+      {
+        "scanned_name": "SALSA DE CIRUELA * 72",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "SORBATO DE POTASIO",
+        "scanned_qty": "2+645"
+      },
+      {
+        "scanned_name": "TARTRAZINA (AMARILLO #5) x 1kg",
+        "scanned_qty": "1+0.240"
+      },
+      {
+        "scanned_name": "TRIGUISAR X KILO",
+        "scanned_qty": "94+0.950"
+      },
+      {
+        "scanned_name": "TRIGUSTO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "U.P. ANTIOQUEÑO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "U.P. SALCHICHON POLLO DELICIA (BOLSA X 1 kg)",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "UP CERVECERO ABC (bulto x 25 kg)",
+        "scanned_qty": "110"
+      },
+      {
+        "scanned_name": "VEPRO GEL 95 COLAGENO DE CERDO x 20 k",
+        "scanned_qty": "100"
+      },
+      {
+        "scanned_name": "VINAGRE VERDAD *20 kg",
+        "scanned_qty": "80+6"
+      }
+    ]
+  },
+  "WhatsApp Image 2026-06-30 at 12.51.28 PM (3).jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "HIELO x 20 Kg",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "HUMO ENVIRO 24 P x 22 Kg",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "LASCO POWDER",
+        "scanned_qty": "2+0.565"
+      },
+      {
+        "scanned_name": "LIGADOR XT 202 X 25 Kg",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MEZCLA TOCINETA LIQUIDA (CP X 1.8 kg)",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MEZCLA CHORIZO AHUMADO (BOLSA X 5 kg)",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MEZCLA CHORIZO AHUMADO (x 25 kg)",
+        "scanned_qty": "81"
+      },
+      {
+        "scanned_name": "MEZCLA CON SABOR SALADO *5kg",
+        "scanned_qty": "16+0.320"
+      },
+      {
+        "scanned_name": "MEZCLA FUNCIONAL HITEX FNPH 100 X 25 Kg",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MEZCLA FUNCIONAL HITEX TX P572 X 10 K",
+        "scanned_qty": "28"
+      },
+      {
+        "scanned_name": "MEZCLA FUNCIONAL HITEX X 20 Kg",
+        "scanned_qty": "143+0.520"
+      },
+      {
+        "scanned_name": "MEZCLA PARA CONDIMENTAR CERDO AHUMADO x5kg",
+        "scanned_qty": "18"
+      },
+      {
+        "scanned_name": "MEZCLA PARA ELABORAR EMULSIONES CARNICAS (EMUL-G200) (CP X 19 Kg)",
+        "scanned_qty": "45"
+      },
+      {
+        "scanned_name": "MEZCLA PARA SABORIZAR BUTIFARRA ESPECIAL GFE (SACO X 20.98 Kg)",
+        "scanned_qty": "189"
+      },
+      {
+        "scanned_name": "MEZCLA SALCHICHON MAX (BOLSA X 5 kg)",
+        "scanned_qty": "39"
+      },
+      {
+        "scanned_name": "MIGA DE PAN HAMBURGUESA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MIX BUTIFARRA 65 (DE RES) X 2 Kg",
+        "scanned_qty": "6"
+      },
+      {
+        "scanned_name": "NITRAL SAL CURANTE 12% X 25 Kg",
+        "scanned_qty": "90"
+      },
+      {
+        "scanned_name": "OREGANO EN POLVO X Kg",
+        "scanned_qty": "0.710"
+      },
+      {
+        "scanned_name": "OXILESS COLOR (T) X 2 Kg",
+        "scanned_qty": "4"
+      }
+    ]
+  },
+  "WhatsApp Image 2026-06-30 at 12.51.28 PM (4).jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "COLOR NARANJA CHORIZO #2 X Kg",
+        "scanned_qty": "6+0.290"
+      },
+      {
+        "scanned_name": "COLOR SOLUCION X 4 Kg",
+        "scanned_qty": "20+0.510"
+      },
+      {
+        "scanned_name": "COMINO MOLIDO X Kg",
+        "scanned_qty": "11+0.355"
+      },
+      {
+        "scanned_name": "COND. BUTIFARRA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "COND. CHORIZO ANTIOQUEÑO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "COND. CHORIZO ANTIOQUEÑO (BOLSA X 1 kg) caja x 25 unid",
+        "scanned_qty": "2+0.450"
+      },
+      {
+        "scanned_name": "COND. JAMON YORK (BOLSA X 1 kg) CAJA 20",
+        "scanned_qty": "42"
+      },
+      {
+        "scanned_name": "COND. MORTADELA UNIVERSAL (BOLSA X 1 kg) *25",
+        "scanned_qty": "16+0.325"
+      },
+      {
+        "scanned_name": "COND. POLLO RELLENO (BOLSA X 1 kg)",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CONDIMENTO CHORIZO LLANERO (BOLSA X 1 kg)",
+        "scanned_qty": "18+0.495"
+      },
+      {
+        "scanned_name": "CONDIMENTO CHORIZO TERNERA R (BOLSA X 3.46 Kg)",
+        "scanned_qty": "3+0.650"
+      },
+      {
+        "scanned_name": "CONDIMENTO HAMBURGUESA",
+        "scanned_qty": "7+0.230"
+      },
+      {
+        "scanned_name": "CONDIMENTO INBAC",
+        "scanned_qty": "27"
+      },
+      {
+        "scanned_name": "CONDIMENTO SALCHICHA PARRILLA X 10 Kg",
+        "scanned_qty": "115"
+      },
+      {
+        "scanned_name": "CONDIMENTO SALCHICHA TIPO DESAYUNO (BOLSA X 5 Kg)",
+        "scanned_qty": "9+0.240"
+      },
+      {
+        "scanned_name": "CONSERVANTE OPTI-FORM ACE 59 X 25 Kg liquido",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CONSERVANTE OPTI-FORM POWDER ACE X 25 Kg",
+        "scanned_qty": "17"
+      },
+      {
+        "scanned_name": "CONSERVANTE PROVIAN K X 20 K",
+        "scanned_qty": "55+0.906"
+      },
+      {
+        "scanned_name": "ERITORBATO DE SODIO X Kg",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "FUN EMULSION",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "HARINA DE TRIGO tres castillo *50 k",
+        "scanned_qty": "673"
+      }
+    ]
+  },
+  "WhatsApp Image 2026-06-30 at 12.51.28 PM (5).jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "AHUMADO IMPERIAL (CP X 20.44 kg)",
+        "scanned_qty": "56"
+      },
+      {
+        "scanned_name": "AJI PAJARITO",
+        "scanned_qty": "1+0.085"
+      },
+      {
+        "scanned_name": "AJO EN POLVO LEGRIFF Kg CAJA X 20",
+        "scanned_qty": "38"
+      },
+      {
+        "scanned_name": "AJO EN POLVOX 25 K",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "ALMIDON DE PAPA X 25 Kg",
+        "scanned_qty": "425"
+      },
+      {
+        "scanned_name": "ALMIDON MODIFICADO *25 k",
+        "scanned_qty": "200"
+      },
+      {
+        "scanned_name": "ALMIDON MODIFICADO SNOW FLAKE X 25 KILOS",
+        "scanned_qty": "320"
+      },
+      {
+        "scanned_name": "APROTHEM",
+        "scanned_qty": "21"
+      },
+      {
+        "scanned_name": "ARROZ BULTO X 25 Kg FEDERAL",
+        "scanned_qty": "25"
+      },
+      {
+        "scanned_name": "BASE REGAL Y - 765 (CAJA X 30 kg)",
+        "scanned_qty": "43"
+      },
+      {
+        "scanned_name": "BDF PROBIND TRANSGLUTAMINASA",
+        "scanned_qty": "14+0.605"
+      },
+      {
+        "scanned_name": "BENZOATO DE SODIO",
+        "scanned_qty": "4+0.060"
+      },
+      {
+        "scanned_name": "CARRAGENINA CEAMGEL X 25K",
+        "scanned_qty": "42+0.700"
+      },
+      {
+        "scanned_name": "CDM EN POLVO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CEBOLLA EN ESCAMA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CEBOLLA EN POLVO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CEBOLLA MEZCLA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CEBOLLA PURA X K",
+        "scanned_qty": "16+0.660"
+      },
+      {
+        "scanned_name": "CEBOLLA RAMA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CHORIZO ARTESANAL",
+        "scanned_qty": "1.400"
+      },
+      {
+        "scanned_name": "COLAGENO DE CERDO (SIF 101)",
+        "scanned_qty": "-"
+      }
+    ]
+  },
+  "WhatsApp Image 2026-06-30 at 12.51.28 PM.jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "ACCORD (SACO X 30 Kg)",
+        "scanned_qty": "42+775"
+      },
+      {
+        "scanned_name": "ACEITE OLEOLLANO X 20 Litros",
+        "scanned_qty": "20"
+      },
+      {
+        "scanned_name": "ACIDO CITRICO X Kg",
+        "scanned_qty": "0.235"
+      },
+      {
+        "scanned_name": "SALSA DE CIRUELA * 72",
+        "scanned_qty": "-"
+      }
+    ]
+  },
+  "WhatsApp Image 2026-06-30 at 7.33.39 AM.jpeg": {
+    "is_inventory": true,
+    "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 7.33.40 AM (1).jpeg": {
+    "is_inventory": true,
+    "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 7.33.40 AM (2).jpeg": {
+    "is_inventory": false,
+    "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 7.33.40 AM.jpeg": {
+    "is_inventory": true,
+    "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 7.36.11 AM.jpeg": {
+    "is_inventory": true,
+    "items": []
+  },
+  "WhatsApp Image 2026-06-30 at 7.36.14 AM.jpeg": {
+    "is_inventory": true,
+    "items": [
+      {
+        "scanned_name": "ADRIANA BEDOYA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "RODRIGO VARELA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CLAUDIA HENAO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "SERGIO CASAS",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "GILBERTO CHACÓN",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "JAIME VASQUEZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CARLOS ALBERTO GALVIS",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "GUILLERMO ARROYO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CRISTINA DÍAZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "JAIDER ARIAS",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "JOSÉ FLOREZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "HILDA SEPULVEDA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "WINSTON OROPEZA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "ANTONI NIERIZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "BRAYAN GONZALEZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "NIK ROJAS",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "YULEIDY PINEDA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MIGUEL FLÓREZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "FRANK TABAREZ",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "WILLIAM PARRA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "JUAN FERNANDO USUGA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "ANDRÉS RESTREPO",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "MARLELLY MORA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "NILTON CARDONA",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "CRISTIAN UZCATEGUI",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "PEDRO PASCUAS",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "Ing. Mauricio Miquel",
+        "scanned_qty": "-"
+      },
+      {
+        "scanned_name": "Roselyng Crecu",
+        "scanned_qty": "-"
+      }
+    ]
   }
 }

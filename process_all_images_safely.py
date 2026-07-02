@@ -314,9 +314,8 @@ def main():
                 row_cells['T'] = f'<c r="T{row_num}" s="2"/>'
                 
         # Write new July counts to Column D
-        row_str = str(row_num)
-        if row_str in aggregated_data:
-            qty_str = str(aggregated_data[row_str]).strip()
+        if row_num in aggregated_data:
+            qty_str = str(aggregated_data[row_num]).strip()
             if qty_str in ["", "-", "="]:
                 new_d_val, new_d_form = None, None
             elif qty_str.startswith("="):
