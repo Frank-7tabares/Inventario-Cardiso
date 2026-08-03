@@ -12,7 +12,7 @@ import re
 from openpyxl.utils import get_column_letter
 
 PORT = 5000
-EXCEL_PATH = "INVENTARIO 1 AGOSTO 2026 FINAL.xlsm"
+EXCEL_PATH = "INVENTARIO 1 JULIO 2026 FINAL.xlsm"
 
 def similarity(s1, s2):
     s1, s2 = s1.lower().strip(), s2.lower().strip()
@@ -321,7 +321,7 @@ class InventoryHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 req_json = json.loads(post_data.decode("utf-8"))
                 new_data = req_json.get("inventory_data", {}) # dict mapping row_number -> quantity (str)
-                month_name = req_json.get("month_name", "AGOSTO 2026").upper()
+                month_name = req_json.get("month_name", "JULIO 2026").upper()
                 
                 if not os.path.exists(EXCEL_PATH):
                     self.send_response(404)

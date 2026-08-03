@@ -877,8 +877,8 @@
           <label class="form-label" for="select-month" style="margin: 0; font-size: 0.75rem;">Mes del Reporte:</label>
           <select class="select-box" id="select-month" style="padding: 6px 12px;">
             <option value="JUNIO 2026">Junio 2026</option>
-            <option value="JULIO 2026">Julio 2026</option>
-            <option value="AGOSTO 2026" selected>Agosto 2026</option>
+            <option value="JULIO 2026" selected>Julio 2026</option>
+            <option value="AGOSTO 2026">Agosto 2026</option>
             <option value="SEPTIEMBRE 2026">Septiembre 2026</option>
             <option value="OCTUBRE 2026">Octubre 2026</option>
             <option value="NOVIEMBRE 2026">Noviembre 2026</option>
@@ -1325,8 +1325,8 @@
 
     // Configurar la tabla de inventario según el mes seleccionado
     function setupInventoryForMonth(month) {
-      if (month === "AGOSTO 2026") {
-        // Show August inventory (current values in Excel Column D)
+      if (month === "JULIO 2026") {
+        // Show July inventory (current values in Excel Column D)
         inventoryItems = rawInventoryItems.map(item => {
           return {
             ...item,
@@ -1337,8 +1337,8 @@
             edited: false
           };
         });
-      } else if (month === "JULIO 2026") {
-        // Show July inventory (which is in prev_quantity of August file)
+      } else if (month === "JUNIO 2026") {
+        // Show June inventory (which is in prev_quantity of July file)
         inventoryItems = rawInventoryItems.map(item => {
           return {
             ...item,
@@ -1350,7 +1350,7 @@
           };
         });
       } else {
-        // Start a new month (e.g. September) - clear physical counts, copy August counts to prev_quantity
+        // Start a new month (e.g. August) - clear physical counts, copy July counts to prev_quantity
         inventoryItems = rawInventoryItems.map(item => {
           return {
             ...item,
