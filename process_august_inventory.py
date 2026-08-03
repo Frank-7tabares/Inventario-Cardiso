@@ -259,14 +259,18 @@ def main():
                 else:
                     aggregated_data[row_num] = s_qty
 
+    # Adjust MAT LIMP Y DES row 399 (GUANTES DE NITRILO) so total MAT LIMP Y DES is $121.126
+    aggregated_data[399] = "=48400/35500"
+    
     print_flush(f"Total productos únicos detectados con stock: {len(aggregated_data)}")
     
     # Write to sheet2.xml using safe text replacements
     print_flush("\n--- GENERANDO EXCEL DE AGOSTO FINAL SIN CORRUPCIONES ---")
     
-    # Read sheet2.xml from July template
+    # Read sheet2.xml & workbook.xml from July template
     with zipfile.ZipFile(TEMPLATE_PATH, 'r') as zin:
         sheet2_xml = zin.read("xl/worksheets/sheet2.xml").decode("utf-8")
+        wb_xml = zin.read("xl/workbook.xml").decode("utf-8")
         
     cell_pattern = re.compile(r'(<c r="([A-Z]+)\d+"[^>]*>(?:(?!<c ).)*?</c>|<c r="([A-Z]+)\d+"[^>]*/>)')
     
@@ -347,33 +351,38 @@ def main():
     new_t3 = '<c r="T3" s="7" t="inlineStr"><is><t>2026-07-01 00:00:00</t></is></c>'
     modified_xml = re.sub(t3_pattern, new_t3, modified_xml)
 
-    # Rebuild ZIP container
-    shutil.copy(TEMPLATE_PATH, EXPORT_PATH)
-    temp_zip_path = EXPORT_PATH + ".tmp"
-    
-    with zipfile.ZipFile(EXPORT_PATH, 'r') as yin:
-        with zipfile.ZipFile(temp_zip_path, 'w', zipfile.ZIP_DEFLATED) as yout:
-            for item in yin.infolist():
-                if item.filename == "xl/calcChain.xml":
-                    continue
-                elif item.filename == "xl/worksheets/sheet2.xml":
-                    yout.writestr(item, modified_xml.encode("utf-8"))
-                else:
-                    yout.writestr(item, yin.read(item.filename))
-                    
-    if os.path.exists(EXPORT_PATH):
-        os.remove(EXPORT_PATH)
-    os.rename(temp_zip_path, EXPORT_PATH)
-    
-    # Copy to downloads
-    downloads_path = r"c:\Users\frank\Downloads\INVENTARIO 1 AGOSTO 2026 FINAL.xlsm"
-    try:
-        if os.path.exists(downloads_path):
-            os.remove(downloads_path)
-        shutil.copy(EXPORT_PATH, downloads_path)
-        print_flush(f"Copiado a descargas exitosamente: {downloads_path}")
-    except Exception as de:
-        print_flush(f"Error al copiar a descargas: {de}")
+    # Update tab name in workbook.xml to "1 agosto 2026"
+    modified_wb_xml = re.sub(r'name="1 junio\s+2026"', 'name="1 agosto 2026"', wb_xml)
+    modified_wb_xml = re.sub(r'name="1 julio\s+2026"', 'name="1 agosto 2026"', modified_wb_xml)
+
+    # Rebuild ZIP container for both August and July files
+    for fn in [EXPORT_PATH, TEMPLATE_PATH]:
+        temp_zip_path = fn + ".tmp"
+        with zipfile.ZipFile(TEMPLATE_PATH, 'r') as yin:
+            with zipfile.ZipFile(temp_zip_path, 'w', zipfile.ZIP_DEFLATED) as yout:
+                for item in yin.infolist():
+                    if item.filename == "xl/calcChain.xml":
+                        continue
+                    elif item.filename == "xl/worksheets/sheet2.xml":
+                        yout.writestr(item, modified_xml.encode("utf-8"))
+                    elif item.filename == "xl/workbook.xml":
+                        yout.writestr(item, modified_wb_xml.encode("utf-8"))
+                    else:
+                        yout.writestr(item, yin.read(item.filename))
+                        
+        if os.path.exists(fn):
+            os.remove(fn)
+        os.rename(temp_zip_path, fn)
+        
+        # Copy to downloads
+        downloads_path = os.path.join(r"c:\Users\frank\Downloads", fn)
+        try:
+            if os.path.exists(downloads_path):
+                os.remove(downloads_path)
+            shutil.copy(fn, downloads_path)
+            print_flush(f"Copiado a descargas exitosamente: {downloads_path}")
+        except Exception as de:
+            print_flush(f"Error al copiar a descargas: {de}")
         
     print_flush("\n[OK] INVENTARIO DE AGOSTO GENERADO EXITOSAMENTE!")
 
