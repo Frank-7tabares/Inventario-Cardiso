@@ -1247,14 +1247,13 @@
         
         const val_actual = evaluateExpression(item.quantity);
         const val_pasado = evaluateExpression(item.prev_quantity);
-        const unit_pkg = parseFloat(item.unit_pkg) || 1;
         const cost = parseFloat(item.cost_kg) || 0;
         
-        if (!isNaN(val_pasado)) {
-          totalsPrev[cat] += cost * val_pasado * unit_pkg;
+        if (!isNaN(val_pasado) && val_pasado > 0) {
+          totalsPrev[cat] += cost * val_pasado;
         }
-        if (!isNaN(val_actual)) {
-          totalsCurr[cat] += cost * val_actual * unit_pkg;
+        if (!isNaN(val_actual) && val_actual > 0) {
+          totalsCurr[cat] += cost * val_actual;
         }
       });
       
@@ -1757,11 +1756,10 @@
         }
 
         // Calcular costo total
-        const unit_pkg = parseFloat(item.unit_pkg) || 1;
         const cost_kg = parseFloat(item.cost_kg) || 0;
         let totalVal = 0;
         if (!isNaN(val_actual)) {
-          totalVal = Math.round(cost_kg * val_actual * unit_pkg);
+          totalVal = Math.round(cost_kg * val_actual);
         }
 
         tr.innerHTML = `
@@ -1838,9 +1836,8 @@
         const val_pasado = evaluateExpression(item.prev_quantity);
 
         if (!isNaN(val_actual)) {
-          const unit_pkg = parseFloat(item.unit_pkg) || 1;
           const cost_kg = parseFloat(item.cost_kg) || 0;
-          totalInventoryVal += cost_kg * val_actual * unit_pkg;
+          totalInventoryVal += cost_kg * val_actual;
         }
 
         if (!isNaN(val_actual) && !isNaN(val_pasado) && item.quantity !== "" && item.prev_quantity !== "") {
@@ -1937,15 +1934,14 @@
         if (catIdx !== -1) {
           const val_actual = evaluateExpression(item.quantity);
           const val_pasado = evaluateExpression(item.prev_quantity);
-          const unit_pkg = parseFloat(item.unit_pkg) || 1;
           const cost = parseFloat(item.cost_kg) || 0;
 
-          if (!isNaN(val_pasado)) {
-            valuesPasado[catIdx] += cost * val_pasado * unit_pkg;
+          if (!isNaN(val_pasado) && val_pasado > 0) {
+            valuesPasado[catIdx] += cost * val_pasado;
             qtyPasado[catIdx] += val_pasado;
           }
-          if (!isNaN(val_actual)) {
-            valuesActual[catIdx] += cost * val_actual * unit_pkg;
+          if (!isNaN(val_actual) && val_actual > 0) {
+            valuesActual[catIdx] += cost * val_actual;
             qtyActual[catIdx] += val_actual;
           }
         }
