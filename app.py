@@ -102,18 +102,21 @@ def get_excel_items():
         prev_qty_val = sheet.cell(row=r, column=20).value
         prev_qty_formula = sheet_formulas.cell(row=r, column=20).value
         
+        final_qty = str(qty_val) if qty_val is not None and str(qty_val).strip() != "" else (str(qty_formula) if qty_formula is not None and str(qty_formula).strip() != "" else "")
+        final_prev_qty = str(prev_qty_val) if prev_qty_val is not None and str(prev_qty_val).strip() != "" else (str(prev_qty_formula) if prev_qty_formula is not None and str(prev_qty_formula).strip() != "" else "")
+
         item = {
             "row": r,
             "type": sheet.cell(row=r, column=1).value or "OTRO",
             "provider": sheet.cell(row=r, column=2).value or "",
             "name": desc,
-            "quantity": str(qty_val) if qty_val is not None else "",
+            "quantity": final_qty,
             "quantity_formula": str(qty_formula) if qty_formula is not None and str(qty_formula).startswith("=") else "",
             "unit_pkg": sheet.cell(row=r, column=5).value or 1,
             "cost_kg": sheet.cell(row=r, column=6).value or 0,
             "total": sheet.cell(row=r, column=7).value or 0,
             "difference": sheet.cell(row=r, column=8).value or "",
-            "prev_quantity": str(prev_qty_val) if prev_qty_val is not None else "",
+            "prev_quantity": final_prev_qty,
             "prev_quantity_formula": str(prev_qty_formula) if prev_qty_formula is not None and str(prev_qty_formula).startswith("=") else ""
         }
         items.append(item)
